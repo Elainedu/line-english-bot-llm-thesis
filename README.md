@@ -2,14 +2,14 @@
 
 An interactive English-learning chatbot on the LINE messaging platform, backed
 by a large language model (OpenAI `gpt-3.5-turbo`), with Whisper speech
-recognition and edge-tts speech synthesis. Learners chat with the bot to practise
+recognition and gTTS speech synthesis. Learners chat with the bot to practise
 four core language skills:
 
 | Feature | What it does |
 |---|---|
 | **Conversation** | Free-form English conversation practice with an LLM tutor |
 | **Vocabulary (voc)** | Personalised vocabulary drills with pronunciation audio |
-| **Listening** | Listening comprehension tasks with edge-TTS generated audio |
+| **Listening** | Listening comprehension tasks with gTTS-generated audio |
 | **Shadowing** | Sentence-level pronunciation shadowing practice |
 
 > **Academic context:** This is the code artefact of a master's thesis —
@@ -69,7 +69,7 @@ four core language skills:
     │                  │                                    │
     │                  ▼                                    │
     │          ┌───────────────┐    ┌──────────────────┐    │
-    │          │  OpenAI API   │    │   edge-tts       │    │
+    │          │  OpenAI API   │    │   gTTS           │    │
     │          │  (chat / gen) │    │  (text-to-MP3)   │    │
     │          └───────────────┘    └────────┬─────────┘    │
     │                                        │              │
@@ -94,8 +94,9 @@ four core language skills:
 - **Feature service pattern** — each learning feature (conversation, voc,
   listening, shadowing) has its own `service.py` + `prompts/` folder,
   making it easy to add / remove skills without touching the routing layer.
-- **Local audio cache** — TTS-generated MP3s are cached under
-  `static/audio/` and re-used for future messages to save API calls.
+- **Local audio storage** — TTS-generated MP3s are saved under
+  `static/audio/` with timestamped filenames and served by Flask; a
+  cleanup routine deletes files older than 1 hour.
 
 ---
 
@@ -147,7 +148,7 @@ line-english-bot/
 │   │   ├── conversation/
 │   │   │   ├── service.py       # ConversationService
 │   │   │   ├── prompts/menu_prompts.py
-│   │   │   └── audio/           # cached MP3
+│   │   │   └── audio/           # generated MP3
 │   │   ├── voc/
 │   │   │   ├── service.py       # VocabularyService
 │   │   │   └── prompts/voc_prompts.py
@@ -195,7 +196,7 @@ audio:
      `app/data/sessions/<user_id>.json`.
    - Builds a prompt using templates in `prompts/listening_prompts.py`.
    - Calls **OpenAI** to generate a lesson passage.
-   - Calls **edge-tts** to convert the passage to MP3, saved into
+   - Calls **gTTS** to convert the passage to MP3, saved into
      `app/features/listening/audio/<hash>.mp3` and served via
      `/audio/<filename>` (registered in `line_api.py`).
 5. Service returns a **reply payload** (`TextSendMessage`,
@@ -220,7 +221,7 @@ short rolling chat history per user and feeds it to OpenAI as a
 | Messaging | **line-bot-sdk** | official LINE Messaging API SDK; Rich Menu + Postback routing to the four modules |
 | LLM | **OpenAI Chat Completions** (`gpt-3.5-turbo`) | conversation + lesson generation |
 | Speech-to-text | **OpenAI Whisper** (local `tiny` model) | transcribe learners' voice messages |
-| TTS | **edge-tts** | free Microsoft Edge voices, no key; generated audio is cached locally to cut API cost |
+| TTS | **gTTS** | Google Text-to-Speech, no API key; MP3s stored locally and cleaned up after 1 hour |
 | Audio meta | **mutagen** | MP3 metadata / duration reading |
 | Config | **python-dotenv** | load `.env` at start-up |
 | Tunnelling | **ngrok** | expose local `:5000` to LINE for dev |
@@ -322,7 +323,7 @@ For production hosting (Render / Railway / Heroku / any WSGI host):
    - use a persistent disk / bucket (recommended for long-term
      deployments), or
    - clear old MP3s on a schedule.
-5. `mutagen` and `edge-tts` are pure-Python, no native deps to worry about.
+5. `mutagen` and `gTTS` are pure-Python, no native deps to worry about.
 
 ---
 

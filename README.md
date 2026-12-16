@@ -1,7 +1,8 @@
 # LINE English-Learning Bot — LLM-Powered
 
 An interactive English-learning chatbot on the LINE messaging platform, backed
-by a large language model (OpenAI). Learners chat with the bot to practise
+by a large language model (OpenAI `gpt-3.5-turbo`), with Whisper speech
+recognition and edge-tts speech synthesis. Learners chat with the bot to practise
 four core language skills:
 
 | Feature | What it does |
@@ -15,6 +16,9 @@ four core language skills:
 > *"LINE Bot 結合大型語言模型之英語學習系統設計與實作"* (Design and
 > Implementation of an English-Learning System Combining a LINE Bot with a
 > Large Language Model).
+>
+> 🏆 **Published at ICIM 2025** — the 36th International Conference on
+> Information Management (第三十六屆國際資訊管理學術研討會).
 
 ---
 
@@ -213,9 +217,10 @@ short rolling chat history per user and feeds it to OpenAI as a
 |---|---|---|
 | Language | Python 3.10+ | matches LINE SDK & OpenAI SDK requirements |
 | Web framework | **Flask** | minimal, easy to expose a single `/callback` |
-| Messaging | **line-bot-sdk** | official LINE Messaging API SDK |
-| LLM | **OpenAI Chat Completions** | conversation + lesson generation |
-| TTS | **edge-tts** | free Microsoft Edge voices, high-quality, no key |
+| Messaging | **line-bot-sdk** | official LINE Messaging API SDK; Rich Menu + Postback routing to the four modules |
+| LLM | **OpenAI Chat Completions** (`gpt-3.5-turbo`) | conversation + lesson generation |
+| Speech-to-text | **OpenAI Whisper** (local `tiny` model) | transcribe learners' voice messages |
+| TTS | **edge-tts** | free Microsoft Edge voices, no key; generated audio is cached locally to cut API cost |
 | Audio meta | **mutagen** | MP3 metadata / duration reading |
 | Config | **python-dotenv** | load `.env` at start-up |
 | Tunnelling | **ngrok** | expose local `:5000` to LINE for dev |
